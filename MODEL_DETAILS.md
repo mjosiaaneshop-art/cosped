@@ -93,3 +93,30 @@ Article.objects.filter(is_active=True, published_at__isnull=False).order_by('-pu
 ---
 
 Fichier généré automatiquement — mettre à jour manuellement selon l'évolution des modèles.
+
+## Documentation des modèles implémentés
+
+Les modèles suivants ont été ajoutés dans `app/models.py` en se basant sur le diagramme fourni : `Produit`, `Client`, `Personnel`, `Livraison`, `Commande`, `Paiement`, `LigneCommande`.
+
+- **Produit** : champs `nom`, `description`, `prix`, `created_at`, `updated_at`.
+- **Client** : profil lié à `settings.AUTH_USER_MODEL` via `OneToOneField`, champs `adresse`, `telephone`.
+- **Personnel** : profil lié à `settings.AUTH_USER_MODEL` via `OneToOneField`, champ `role`.
+- **Livraison** : `adresse`, `date_livraison`, `statut`.
+- **Commande** : relation `client` (FK), `date`, `statut` (choices), relation optionnelle `livraison` (OneToOne).
+- **Paiement** : relation `commande` (FK), `montant`, `mode` (choices), `date`.
+- **LigneCommande** : table associative entre `Commande` et `Produit` avec `quantite` et `prix_unitaire`. Contrainte `unique_together` sur `(commande, produit)`.
+
+### Remarques d'implémentation
+
+- Les profils `Client` et `Personnel` utilisent `settings.AUTH_USER_MODEL`. Si tu veux un modèle `Utilisateur` personnalisé, il faudra créer un modèle héritant de `AbstractUser` et mettre à jour `AUTH_USER_MODEL` dans `config/settings.py`.
+- `LigneCommande.prix_unitaire` permet d'enregistrer le prix au moment de la commande (prix historique).
+- `Livraison` est liée en `OneToOne` à `Commande` pour refléter la relation 1-1 du diagramme; si plusieurs livraisons par commande sont nécessaires, changer en `ForeignKey`.
+
+### Prochaines étapes recommandées
+
+- Enregistrer ces modèles dans `app/admin.py` pour un accès facile via l'admin.
+- Ajouter des tests unitaires pour :
+  - création d'une commande avec lignes et paiement;
+  - calculs de totaux (somme des lignes);
+  - comportements on_delete attendus.
+
